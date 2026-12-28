@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subject prerequisite planner</title>
+<meta name="claude:search" content="A subject prerequisite planner. Students upload a PDF, Excel or CSV curriculum, see subjects arranged in the order they can be taken, and search a subject to see its prerequisites. Works as a curriculum map or course checklist.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="login">
+<h2 id="login-title">Sign in</h2>
+<input id="uid" placeholder="Username" aria-label="Username" autocomplete="username">
+<input id="pin" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+<input id="pin2" type="password" placeholder="Type the password again" aria-label="Confirm password" autocomplete="new-password" hidden>
+<label class="check"><input type="checkbox" id="showpass"> Show password</label>
+<label class="check"><input type="checkbox" id="remember"> Remember me on this device</label>
+<button class="main" id="login-go">Sign in</button>
+<button id="login-switch">Create account</button>
+<p id="loginmsg" role="status"></p>
+</section>
+<header>
+<button id="burger" aria-label="Open menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+<h1>Subject prerequisite planner</h1>
+<span id="who"></span>
+<button id="signout">Sign out</button>
+</header>
+<div id="shade" hidden></div>
+<nav id="menu" aria-label="Menu" hidden></nav>
+<main>
+<p id="msg" role="status"></p>
+<section id="view-search">
+<h2>Search a subject</h2>
+<div class="row">
+<div class="searchbox"><input id="search" list="list" placeholder="Type a code or title, e.g. IT 301" aria-label="Search a subject"><button id="reset" type="button" aria-label="Clear search" hidden>&#10005;</button></div>
+<select id="fyear" aria-label="Year level to show"><option value="0">All year levels</option><option value="1">1st year</option><option value="2">2nd year</option><option value="3">3rd year</option><option value="4">4th year</option><option value="5">5th year</option></select>
+<select id="fsem" aria-label="Semester to show"><option value="0">All semesters</option><option value="1">First semester</option><option value="2">Second semester</option><option value="3">Middle term</option></select>
+</div>
+<datalist id="list"></datalist>
+<div id="detail"></div>
+</section>
+<section id="view-year" hidden><div id="map"></div></section>
+<section id="view-manage" hidden>
+<p>Upload your curriculum here.</p>
+<div class="row">
+<label class="file main">Upload PDF, Excel or CSV<input type="file" id="file" accept=".pdf,.xlsx,.xls,.csv"></label>
+<button id="clear">Remove all subjects</button>
+</div>
+<p>Use these columns: Code, Title, Prerequisite, plus a Year Level column (or headings such as First Year). Separate several prerequisites with commas. Semester curriculum checklists in PDF are also read. PDFs must contain selectable text, not a scanned image.</p>
+<h2>Saved files</h2>
+<div id="saved"></div>
+<h2>Add or edit a subject</h2>
+<div class="row">
+<input id="code" placeholder="Code" aria-label="Code">
+<input id="title" placeholder="Title" aria-label="Title">
+<input id="pre" placeholder="Prerequisites, comma separated" aria-label="Prerequisites">
+<select id="year" aria-label="Year level"><option value="0">Year level</option><option value="1">1st year</option><option value="2">2nd year</option><option value="3">3rd year</option><option value="4">4th year</option><option value="5">5th year</option></select>
+<button class="main" id="save">Save subject</button>
+<button id="del">Delete subject</button>
+</div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
