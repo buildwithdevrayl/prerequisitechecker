@@ -71,3 +71,4 @@ header h1{min-width:0;flex:1}#who{max-width:28vw;white-space:nowrap;overflow:hid
 #suggest button{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:700}#suggest span{font-weight:400}
 #suggest button{font-size:.95rem;align-items:center}#suggest span{flex:1;min-width:0}
 #suggest b{flex:none;white-space:nowrap}
+.need{display:block;margin-top:3px;font-weight:700}.notice{background:var(--pre);color:var(--ink);font-weight:700;padding:10px 12px;border-radius:6px;border:2px solid var(--ink)}

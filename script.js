@@ -48,6 +48,8 @@ function notPassed(x){
 }
 // A subject is blocked when a prerequisite, directly or further back, is not passed
 const holds=(p,seen)=>{const x=find(p);return !!x&&(notPassed(x)||blocked(x,seen))};
+const isStanding=p=>/standing/i.test(p);
+const APPROVAL='You need the approval of the College Dean, Secretary or Program Head to take ';
 function blocked(x,seen=new Set()){
   if(!x||seen.has(key(x.code)))return false;
   seen.add(key(x.code));
@@ -60,9 +62,10 @@ function paint(){
     const cell=tr.cells[5];cell.textContent='';
     if(!x.pre.length)cell.textContent='None';
     x.pre.forEach((p,i)=>{if(i)cell.append(', ');cell.append(el('span',p,holds(p,new Set([key(x.code)]))?'badpre':''))});
+    if(x.pre.some(isStanding))cell.append(el('small','Needs approval of Dean, Secretary or Program Head','need'));
   });
   const warn=$('blocked'), s=sel&&find(sel);
-  if(warn){const bad=s&&blocked(s)?s.pre.filter(p=>holds(p,new Set([key(s.code)]))):[];warn.textContent=bad.length?'You cannot take this yet. Pass these first: '+bad.join(', '):''}
+  if(warn){const bad=s&&blocked(s)?s.pre.filter(p=>holds(p,new Set([key(s.code)]))):[];warn.textContent=(bad.length?'You cannot take this yet. Pass these first: '+bad.join(', ')+'. ':'')}
 }
 function sheets(box,subjects,cls){
   const semester=(title,list)=>{
@@ -121,6 +124,7 @@ function render(){
     const y=+$('fyear').value, sm=+$('fsem').value;
     const list=subs.filter(x=>{const k=key(x.code);return (k===sel||pre.has(k)||nxt.has(k))&&fits(x,y,sm)});
     const warn=el('p','','warn');warn.id='blocked';d.append(warn);
+    if(s.pre.some(isStanding))d.append(el('p',APPROVAL+s.code+' '+s.title+'.','notice'));
     d.append(legend(['mine','pre','next','fail']));
     if(list.length)sheets(d,list,k=>k===sel?'sel':pre.has(k)?'pre':'next');
     else d.append(el('p','No connected subjects in '+label(y,sm)+'. Choose All year levels and All semesters to see the rest.'));
@@ -136,6 +140,7 @@ function render(){
   option('manage','Upload and edit subjects');
   ['search','year','manage'].forEach(v=>$('view-'+v).hidden=v!==(typeof view==='number'||view==='all'?'year':view));
   if((view==='all'||typeof view==='number')&&subs.length)m.append(legend(['fail']));
+  if((view==='all'||typeof view==='number')&&subs.some(x=>(view==='all'||x.year===view)&&x.pre.some(isStanding)))m.append(el('p',APPROVAL+'subjects that require year standing.','notice'));
   if(view==='all'&&subs.length){
     const paper=el('div','','paper');
     let head='';try{head=localStorage.getItem(HEAD)||''}catch(e){}
@@ -253,7 +258,7 @@ async function readFile(f,keep){
     else{const wb=XLSX.read(buf,{type:'array'});wb.SheetNames.forEach(n=>list.push(...fromRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}))))}
     if(!list.length)throw 0;
     const grades=new Map(subs.map(x=>[key(x.code),x.grade]));
-    subs=[...new Map(list.map(s=>[key(s.code),s])).values()];
+        subs=[...new Map(list.map(s=>[key(s.code),s])).values()];
     subs.forEach(x=>{const g=grades.get(key(x.code));if(g)x.grade=g});sel=null;store();render();
     $('msg').textContent='Arranged '+subs.length+' subjects. Please compare them with your file.';
     if(keep)await saveFile(f);
