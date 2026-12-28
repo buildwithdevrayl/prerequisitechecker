@@ -67,3 +67,7 @@ header h1{min-width:0;flex:1}#who{max-width:28vw;white-space:nowrap;overflow:hid
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
 .key{padding:6px 12px;border-radius:6px;font-weight:700;border:2px solid var(--line);color:var(--ink)}
 .key.mine{border:3px solid var(--accent)}.key.pre{background:var(--pre)}.key.next{background:var(--next)}.key.fail{background:#b3261e;color:#fff}
+#suggest{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:4;max-height:45vh;overflow-y:auto;background:var(--card);border:1px solid var(--ink);border-radius:6px}
+#suggest button{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:700}#suggest span{font-weight:400}
+#suggest button{font-size:.95rem;align-items:center}#suggest span{flex:1;min-width:0}
+#suggest b{flex:none;white-space:nowrap}

@@ -152,7 +152,6 @@ function render(){
   if(left.length)m.append(el('p','Check these for circular prerequisites: '+left.map(x=>x.code).join(', ')));
   if(!subs.length)m.append(el('p','No subjects yet. Upload your file first.'));
   paint();
-  $('list').textContent='';subs.forEach(x=>{const o=el('option',x.title);o.value=x.code;$('list').append(o)});
 }
 function store(){try{localStorage.setItem(KEY,JSON.stringify(subs))}catch(e){}}
 function fromRows(rows){
@@ -292,12 +291,35 @@ navigator.storage?.persist?.();
 function search(){
   const q=$('search').value.trim().toLowerCase();
   if(!q){sel=null;return render()}
-  const s=find(q)||subs.find(x=>(x.code+' '+x.title).toLowerCase().includes(q));
-  sel=s?key(s.code):null;render();
+  const s=find(q)||matches(q)[0];
+  const next=s?key(s.code):null;
+  if(next&&next===sel){saveScreen();return}
+  sel=next;render();
   if(!s)$('detail').textContent='No subject matches that search.';
 }
-$('search').oninput=search;
-$('reset').onclick=()=>{$('search').value='';sel=null;render();$('search').focus()};
+// wait for a short pause in typing, so the phone keyboard stays responsive
+let typing;
+// suggestions from the first letter: code first, then subject name, then any word in the name
+function matches(q){
+  const k=key(q), t=q.toLowerCase();
+  const rank=x=>{const name=x.title.toLowerCase();return key(x.code).startsWith(k)?1:name.startsWith(t)?2:name.split(/[^a-z0-9]+/).some(w=>w.startsWith(t))?3:0};
+  return subs.map(x=>[rank(x),x]).filter(m=>m[0]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(m=>m[1]);
+}
+function suggest(){
+  const q=$('search').value.trim(), box=$('suggest');box.textContent='';
+  (q?matches(q):[]).forEach(x=>{const b=el('button','','');b.type='button';b.append(el('b',x.code));b.append(el('span',x.title));b.onclick=()=>choose(x);box.append(b)});
+  box.hidden=!box.children.length;
+}
+function choose(x){clearTimeout(typing);$('search').value=x.code;$('suggest').hidden=true;sel=key(x.code);render();$('search').blur()}
+$('search').onfocus=suggest;
+$('search').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('search'))$('suggest').hidden=true},200);
+$('suggest').onmousedown=e=>e.preventDefault();
+$('search').oninput=()=>{suggest();$('reset').hidden=!$('search').value;clearTimeout(typing);typing=setTimeout(search,350)};
+$('search').onkeydown=e=>{
+  if(e.key==='Escape')$('suggest').hidden=true;
+  if(e.key==='Enter'){const first=matches($('search').value.trim())[0];if(first)choose(first)}
+};
+$('reset').onclick=()=>{clearTimeout(typing);$('suggest').hidden=true;$('search').value='';sel=null;render();$('search').focus()};
 $('fyear').onchange=$('fsem').onchange=render;
 $('save').onclick=()=>{const c=$('code').value.trim();if(!c){$('msg').textContent='Enter a subject code first.';return}
   const s=make(c,$('title').value,$('pre').value,$('year').value),i=subs.findIndex(x=>key(x.code)===key(c));

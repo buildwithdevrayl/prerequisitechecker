@@ -33,11 +33,10 @@
 <section id="view-search">
 <h2>Search a subject</h2>
 <div class="row">
-<div class="searchbox"><input id="search" list="list" placeholder="Type a code or title, e.g. IT 301" aria-label="Search a subject"><button id="reset" type="button" aria-label="Clear search" hidden>&#10005;</button></div>
+<div class="searchbox"><input id="search" autocomplete="off" placeholder="Type a subject code or name" aria-label="Search a subject"><button id="reset" type="button" aria-label="Clear search" hidden>&#10005;</button><div id="suggest" hidden></div></div>
 <select id="fyear" aria-label="Year level to show"><option value="0">All year levels</option><option value="1">1st year</option><option value="2">2nd year</option><option value="3">3rd year</option><option value="4">4th year</option><option value="5">5th year</option></select>
 <select id="fsem" aria-label="Semester to show"><option value="0">All semesters</option><option value="1">First semester</option><option value="2">Second semester</option><option value="3">Middle term</option></select>
 </div>
-<datalist id="list"></datalist>
 <div id="detail"></div>
 </section>
 <section id="view-year" hidden><div id="map"></div></section>
@@ -65,5 +64,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="script.js"></script>
+<script src="cloud.js"></script>
 </body>
 </html>
